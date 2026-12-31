@@ -8,14 +8,15 @@ Aplikacja została zbudowana przy użyciu Reacta, TypeScriptu, Vite, Tailwind CS
 
 ## Co robi aplikacja
 
-- Zarządza uczestnikami wraz z imieniem, nazwiskiem i statusem posiadacza kluczy.
+- Zarządza uczestnikami wraz z imieniem, nazwiskiem i statusem posiadacza kluczy. Uczestnika można zarchiwizować, zachowując jego historię i statystyki, albo trwale usunąć wraz z przypisaniami do dyżurów.
 - Generuje harmonogramy dla cyklu codziennego, co 2 dni, co 3 dni lub cotygodniowego.
 - Wymaga obecności co najmniej jednej osoby z kluczami na każdym zwykłym dyżurze.
 - Obsługuje comiesięczne dni specjalne, takie jak drugi poniedziałek albo ostatni piątek miesiąca, z własną liczbą osób na dyżurze.
 - Uwzględnia historyczne dyżury, aby wcześniejsze przydziały wpływały na przyszłe wyrównanie obciążenia. Wpisy z kolekcji historycznej należą do odrębnego zbioru wejściowego generatora i są przechowywane osobno w local storage.
 - Pozwala dodać dyżur ręcznie na dowolną datę — z przeszłości lub przyszłości — jako równorzędny wpis harmonogramu: blokuje ten termin, uczestniczy w obliczaniu sprawiedliwości i zachowuje się identycznie jak dyżur wygenerowany automatycznie.
 - Umożliwia ręczne oznaczenie wybranych dat jako **dni wolnych** (bez dyżuru). Dni wolne są pomijane przez generator — żaden dyżur nie jest tworzony na tak oznaczonej dacie — i nie wpływają na statystyki sprawiedliwości obciążeń uczestników. Dni wolne z datą wcześniejszą niż dzisiaj są wizualnie przygaszane w tabeli harmonogramu, analogicznie do dyżurów z przeszłą datą.
-- Umożliwia przypisanie **nieobecności** do konkretnej osoby w formie pojedynczego dnia lub ciągłego zakresu dat od-do. Nieobecności są widoczne przy każdym uczestniku w panelu uczestników. Generator twardо wyklucza nieobecną osobę z puli kandydatów w dniach objętych jej nieobecnością — zarówno podczas standardowego generowania, jak i w trybie uzupełniania brakujących osób. Nieobecności są usuwane kaskadowo po usunięciu uczestnika.
+- Umożliwia przypisanie **nieobecności** do konkretnej osoby w formie pojedynczego dnia lub ciągłego zakresu dat od-do. Nieobecności są widoczne przy każdym aktywnym uczestniku w panelu uczestników. Generator twardо wyklucza nieobecną osobę z puli kandydatów w dniach objętych jej nieobecnością — zarówno podczas standardowego generowania, jak i w trybie uzupełniania brakujących osób. Nieobecności są usuwane kaskadowo po trwałym usunięciu uczestnika.
+- Umożliwia archiwizację uczestnika bez utraty historii i statystyk; uczestnik archiwalny nie jest uwzględniany przy generowaniu nowych dyżurów. Zarchiwizowanego uczestnika można przywrócić lub trwale usunąć po potwierdzeniu.
 - Umożliwia edycję składu uczestników i powiązanego dnia specjalnego dowolnego dyżuru: historycznego lub planowanego — bez zmiany daty dyżuru. Jeśli w ustawieniach zdefiniowano co najmniej jeden dzień specjalny, formularz edycji wyświetla listę wyboru umożliwiającą przypisanie lub odłączenie dnia specjalnego od dyżuru.
 - Umozliwia uzupelnienie obsady dowolnego **biezacego lub przyszlego** wpisu w harmonogramie za pomoca przycisku "Uzupelnij dzien" widocznego w wierszu tabeli — dopisuje tylko brakujace osoby bez zmiany pozostalych dni i bez nadpisywania juz przypisanych osob. Przycisk jest nedostepny dla wpisow historycznych oraz wpisow z data wczesniejsza niz dzisiaj.
 - Blokuje dodanie dyżuru, jeśli dana data jest już zajęta w harmonogramie.
@@ -27,7 +28,7 @@ Aplikacja została zbudowana przy użyciu Reacta, TypeScriptu, Vite, Tailwind CS
 
 ## Główny przebieg pracy
 
-1. Dodaj uczestników i oznacz przynajmniej jedną osobę jako posiadacza kluczy.
+1. Dodaj uczestników i oznacz przynajmniej jedną osobę jako posiadacza kluczy. Osoby, które nie biorą już udziału w nowych dyżurach, zarchiwizuj; trwałe usunięcie usuwa ich przypisania z historii i statystyk.
 2. Skonfiguruj częstotliwość dyżurów, liczbę osób na dyżurze oraz zakres dat.
 3. Opcjonalnie zdefiniuj powtarzalne dni specjalne z inną liczbą osób.
 4. Opcjonalnie dodaj historyczne dyżury, aby zachować ciągłość sprawiedliwego rozkładu.

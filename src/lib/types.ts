@@ -3,6 +3,7 @@ export interface Participant {
   firstName: string
   lastName: string
   hasKeys: boolean
+  archived?: boolean
 }
 
 export type SpecialDayWeekOccurrence = 'first' | 'second' | 'third' | 'fourth' | 'last'

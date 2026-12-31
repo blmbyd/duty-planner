@@ -3,15 +3,26 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { ScrollArea } from '@/components/ui/scroll-area'
-import { Users, Plus, Key, Pencil, Trash, CalendarX } from '@phosphor-icons/react'
+import { Users, Plus, Key, Pencil, Trash, CalendarX, Archive, ArrowCounterClockwise } from '@phosphor-icons/react'
 import { motion } from 'framer-motion'
 import { Participant, ParticipantAbsence } from '@/lib/types'
 import { AddParticipantDialog } from '@/components/AddParticipantDialog'
 import { ParticipantAbsencesManager } from '@/components/ParticipantAbsencesManager'
 import { useTranslation } from '@/lib/i18n'
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog'
 
 interface ParticipantsPanelProps {
   participants: Participant[]
+  archivedParticipants: Participant[]
   dialogOpen: boolean
   editingParticipant: Participant | undefined
   absences: ParticipantAbsence[]
@@ -19,7 +30,9 @@ interface ParticipantsPanelProps {
   onOpenEdit: (participant: Participant) => void
   onCloseDialog: (open: boolean) => void
   onAddOrUpdate: (participant: Participant) => void
-  onDelete: (id: string) => void
+  onArchive: (id: string) => void
+  onRestore: (id: string) => void
+  onPermanentlyDelete: (id: string) => void
   onAddSamples: () => void
   onAddAbsence: (absence: ParticipantAbsence) => void
   onRemoveAbsence: (id: string) => void
@@ -27,6 +40,7 @@ interface ParticipantsPanelProps {
 
 export function ParticipantsPanel({
   participants,
+  archivedParticipants,
   dialogOpen,
   editingParticipant,
   absences,
@@ -34,13 +48,16 @@ export function ParticipantsPanel({
   onOpenEdit,
   onCloseDialog,
   onAddOrUpdate,
-  onDelete,
+  onArchive,
+  onRestore,
+  onPermanentlyDelete,
   onAddSamples,
   onAddAbsence,
   onRemoveAbsence,
 }: ParticipantsPanelProps) {
   const { t } = useTranslation()
   const [expandedAbsences, setExpandedAbsences] = useState<Set<string>>(new Set())
+  const [participantToDelete, setParticipantToDelete] = useState<Participant>()
 
   const toggleAbsences = (participantId: string) => {
     setExpandedAbsences((prev) => {
@@ -156,7 +173,18 @@ export function ParticipantsPanel({
                           <Button
                             size="icon"
                             variant="ghost"
-                            onClick={() => onDelete(participant.id)}
+                            title={t.participants.archive}
+                            aria-label={t.participants.archive}
+                            onClick={() => onArchive(participant.id)}
+                          >
+                            <Archive size={16} />
+                          </Button>
+                          <Button
+                            size="icon"
+                            variant="ghost"
+                            title={t.participants.permanentlyDelete}
+                            aria-label={t.participants.permanentlyDelete}
+                            onClick={() => setParticipantToDelete(participant)}
                           >
                             <Trash size={16} />
                           </Button>
@@ -184,8 +212,85 @@ export function ParticipantsPanel({
               </div>
             </ScrollArea>
           )}
+
+          {archivedParticipants.length > 0 && (
+            <div className="mt-4 border-t border-border pt-4">
+              <h3 className="mb-2 text-sm font-medium text-muted-foreground">
+                {t.participants.archived}
+              </h3>
+              <ScrollArea className="h-[180px]">
+                <div className="flex flex-col gap-2">
+                  {archivedParticipants.map((participant) => (
+                    <div
+                      key={participant.id}
+                      className="flex items-center justify-between rounded-lg border border-border bg-muted/30 p-3"
+                    >
+                      <div>
+                        <div className="font-medium text-card-foreground">
+                          {participant.firstName} {participant.lastName}
+                        </div>
+                        <Badge variant="outline" className="mt-1">
+                          {t.participants.archivedBadge}
+                        </Badge>
+                      </div>
+                      <div className="flex gap-1">
+                        <Button
+                          size="icon"
+                          variant="ghost"
+                          title={t.participants.restore}
+                          aria-label={t.participants.restore}
+                          onClick={() => onRestore(participant.id)}
+                        >
+                          <ArrowCounterClockwise size={16} />
+                        </Button>
+                        <Button
+                          size="icon"
+                          variant="ghost"
+                          title={t.participants.permanentlyDelete}
+                          aria-label={t.participants.permanentlyDelete}
+                          onClick={() => setParticipantToDelete(participant)}
+                        >
+                          <Trash size={16} />
+                        </Button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </ScrollArea>
+            </div>
+          )}
         </CardContent>
       </Card>
+
+      <AlertDialog
+        open={!!participantToDelete}
+        onOpenChange={(open) => {
+          if (!open) setParticipantToDelete(undefined)
+        }}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>{t.participants.permanentDeleteTitle}</AlertDialogTitle>
+            <AlertDialogDescription>
+              {participantToDelete &&
+                t.participants.permanentDeleteDescription(
+                  `${participantToDelete.firstName} ${participantToDelete.lastName}`
+                )}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>{t.participants.cancel}</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() => {
+                if (participantToDelete) onPermanentlyDelete(participantToDelete.id)
+                setParticipantToDelete(undefined)
+              }}
+            >
+              {t.participants.permanentDeleteConfirm}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
 
       <AddParticipantDialog
         open={dialogOpen}
