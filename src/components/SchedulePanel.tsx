@@ -32,6 +32,7 @@ import { useTranslation } from '@/lib/i18n'
 
 interface SchedulePanelProps {
   participants: Participant[]
+  allParticipants: Participant[]
   schedule: Shift[]
   historicalShifts: Shift[]
   offDays: OffDay[]
@@ -53,6 +54,7 @@ interface SchedulePanelProps {
 
 export function SchedulePanel({
   participants,
+  allParticipants,
   schedule,
   historicalShifts,
   offDays,
@@ -110,7 +112,7 @@ export function SchedulePanel({
   ].sort((a, b) => new Date(a.data.date).getTime() - new Date(b.data.date).getTime())
 
   const getParticipantName = (id: string) => {
-    const p = participants.find((p) => p.id === id)
+    const p = allParticipants.find((p) => p.id === id)
     return p ? `${p.firstName} ${p.lastName}` : t.schedule.unknown
   }
 
@@ -273,7 +275,7 @@ export function SchedulePanel({
                         <TableCell>
                           <div className="flex flex-col gap-1">
                             {shift.participants.map((participantId) => {
-                              const participant = participants.find(
+                              const participant = allParticipants.find(
                                 (p) => p.id === participantId
                               )
                               return (

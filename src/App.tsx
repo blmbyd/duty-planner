@@ -68,7 +68,27 @@ function App() {
   const handleDeleteParticipant = (id: string) => {
     participantsState.remove(id)
     absencesState.removeByParticipant(id)
-    toast.success(t.app.toast.participantDeleted)
+    const removeParticipantFromShifts = (shifts: Shift[]) =>
+      shifts.flatMap((shift) => {
+        if (!shift.participants.includes(id)) return [shift]
+        const remainingParticipants = shift.participants.filter((participantId) => participantId !== id)
+        return remainingParticipants.length > 0
+          ? [{ ...shift, participants: remainingParticipants }]
+          : []
+      })
+    scheduleState.replace(removeParticipantFromShifts(scheduleState.schedule))
+    historyState.replace(removeParticipantFromShifts(historyState.historicalShifts))
+    toast.success(t.app.toast.participantPermanentlyDeleted)
+  }
+
+  const handleArchiveParticipant = (id: string) => {
+    participantsState.archive(id)
+    toast.success(t.app.toast.participantArchived)
+  }
+
+  const handleRestoreParticipant = (id: string) => {
+    participantsState.restore(id)
+    toast.success(t.app.toast.participantRestored)
   }
 
   const handleAddSamples = async () => {
@@ -185,7 +205,7 @@ function App() {
       }
       const html = generateScheduleHTML(
         {
-          participants: participantsState.participants,
+          participants: participantsState.allParticipants,
           settings: {
             ...settings,
             startDate: printStartDate,
@@ -215,7 +235,7 @@ function App() {
   const handleExport = () => {
     try {
       exportBackup({
-        participants: participantsState.participants,
+        participants: participantsState.allParticipants,
         settings,
         schedule: scheduleState.schedule,
         historicalShifts: historyState.historicalShifts,
@@ -270,6 +290,7 @@ function App() {
             <div className="flex flex-col gap-6 lg:w-1/3">
               <ParticipantsPanel
                 participants={participantsState.participants}
+                archivedParticipants={participantsState.archivedParticipants}
                 dialogOpen={participantsState.dialogOpen}
                 editingParticipant={participantsState.editingParticipant}
                 absences={absencesState.absences}
@@ -280,7 +301,9 @@ function App() {
                   if (!open) participantsState.closeDialog()
                 }}
                 onAddOrUpdate={handleAddOrUpdateParticipant}
-                onDelete={handleDeleteParticipant}
+                onArchive={handleArchiveParticipant}
+                onRestore={handleRestoreParticipant}
+                onPermanentlyDelete={handleDeleteParticipant}
                 onAddSamples={handleAddSamples}
                 onAddAbsence={handleAddAbsence}
                 onRemoveAbsence={handleRemoveAbsence}
@@ -312,13 +335,14 @@ function App() {
 
             <div className="flex-1 flex flex-col gap-6">
               <StatsCard
-                participants={participantsState.participants}
+                participants={participantsState.allParticipants}
                 schedule={scheduleState.schedule}
                 historicalShifts={historyState.historicalShifts}
               />
 
               <SchedulePanel
                 participants={participantsState.participants}
+                allParticipants={participantsState.allParticipants}
                 schedule={scheduleState.schedule}
                 historicalShifts={historyState.historicalShifts}
                 offDays={offDaysState.offDays}

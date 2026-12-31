@@ -7,7 +7,9 @@ export function useParticipants() {
   const [dialogOpen, setDialogOpen] = useState(false)
   const [editingParticipant, setEditingParticipant] = useState<Participant | undefined>()
 
-  const list = participants || []
+  const allParticipants = participants || []
+  const list = allParticipants.filter((participant) => !participant.archived)
+  const archivedParticipants = allParticipants.filter((participant) => participant.archived)
 
   const addOrUpdate = useCallback(
     (participant: Participant) => {
@@ -29,6 +31,28 @@ export function useParticipants() {
   const remove = useCallback(
     (id: string) => {
       setParticipants((current) => (current || []).filter((p) => p.id !== id))
+    },
+    [setParticipants]
+  )
+
+  const archive = useCallback(
+    (id: string) => {
+      setParticipants((current) =>
+        (current || []).map((participant) =>
+          participant.id === id ? { ...participant, archived: true } : participant
+        )
+      )
+    },
+    [setParticipants]
+  )
+
+  const restore = useCallback(
+    (id: string) => {
+      setParticipants((current) =>
+        (current || []).map((participant) =>
+          participant.id === id ? { ...participant, archived: false } : participant
+        )
+      )
     },
     [setParticipants]
   )
@@ -68,30 +92,30 @@ export function useParticipants() {
       { id: 'p9', firstName: 'Magdalena', lastName: 'Dabrowska', hasKeys: true },
       { id: 'p10', firstName: 'Krzysztof', lastName: 'Mazur', hasKeys: false },
     ]
-    let result: Participant[] = []
-    setParticipants((current) => {
-      const existing = current || []
-      const newOnes = samples.filter((s) => !existing.some((p) => p.id === s.id))
-      result = [...existing, ...newOnes]
-      return result
-    })
-    return result
-  }, [setParticipants])
+    const newOnes = samples.filter((sample) => !allParticipants.some((participant) => participant.id === sample.id))
+    const updatedParticipants = [...allParticipants, ...newOnes]
+    setParticipants(updatedParticipants)
+    return updatedParticipants.filter((participant) => !participant.archived)
+  }, [allParticipants, setParticipants])
 
   const getName = useCallback(
     (id: string) => {
-      const p = list.find((p) => p.id === id)
+      const p = allParticipants.find((p) => p.id === id)
       return p ? `${p.firstName} ${p.lastName}` : 'Nieznany'
     },
-    [list]
+    [allParticipants]
   )
 
   return {
     participants: list,
+    allParticipants,
+    archivedParticipants,
     dialogOpen,
     editingParticipant,
     addOrUpdate,
     remove,
+    archive,
+    restore,
     replace,
     openEdit,
     openAdd,

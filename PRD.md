@@ -61,7 +61,9 @@ Użytkownik musi móc:
 
 - dodać uczestnika z imieniem, nazwiskiem i statusem posiadacza kluczy,
 - edytować istniejącego uczestnika,
-- usunąć uczestnika,
+- zarchiwizować uczestnika, zachowując historię i statystyki oraz wykluczając go z nowych harmonogramów,
+- przywrócić zarchiwizowanego uczestnika,
+- trwale usunąć uczestnika po potwierdzeniu, usuwając jego przypisania z dyżurów i statystyk,
 - uzupełnić aplikację przykładowymi uczestnikami do szybkiego testowania,
 - przypisać uczestnikowi nieobecności w formie pojedynczego dnia lub ciągłego zakresu dat od-do,
 - usunąć nieobecność uczestnika.
@@ -74,7 +76,8 @@ Kryteria akceptacji:
 - Nieobecności są widoczne i zarządzane bezpośrednio w panelu uczestników, przy konkretnej osobie — dostępne po kliknięciu ikony kalendarza.
 - Formularz nieobecności obsługuje zarówno pojedynczy dzień (pole od i do ustawione na tę samą datę), jak i zakres od-do.
 - Dodanie nieobecności z datą końca wcześniejszą niż data początku jest blokowane z czytelnym komunikatem.
-- Usunięcie uczestnika usuwa kaskadowo wszystkie jego nieobecności.
+- Archiwizacja nie usuwa historii uczestnika ani jego statystyk, a uczestnik archiwalny nie jest dostępny w generatorze nowych dyżurów.
+- Trwałe usunięcie wymaga potwierdzenia, usuwa uczestnika i jego nieobecności oraz usuwa jego identyfikator z dyżurów historycznych i planowanych. Wpisy dyżurów bez pozostałych uczestników są usuwane.
 - Nieobecności uczestników są uwzględniane w eksporcie i imporcie danych.
 
 ### 2. Ustawienia dyżurów
@@ -244,7 +247,7 @@ Kryteria akceptacji:
 - Niepoprawny JSON podczas importu
 - Importowany plik bez wymaganych pól najwyższego poziomu
 - Wystąpienia dni specjalnych wypadające poza wybranym zakresem dat
-- Usunięcie uczestnika pozostawiające w zapisanych lub importowanych dyżurach nierozpoznane identyfikatory
+- Archiwizacja uczestnika zachowująca jego nazwę w istniejących dyżurach oraz trwałe usunięcie uczestnika z dyżurów bez pozostawiania nierozpoznanych identyfikatorów
 
 ## Wymagania UX
 
